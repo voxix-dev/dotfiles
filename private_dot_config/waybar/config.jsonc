@@ -1,0 +1,99 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 22,
+    "spacing": 0,
+
+    "modules-left": ["sway/workspaces"],
+    "modules-center": ["sway/window"],
+    "modules-right": ["wireplumber", "wireplumber#microphone", "network", "clock", "tray", "power-profiles-daemon", "battery"],
+
+    "sway/workspaces": {
+        "all-outputs": false,
+        "format": "{name}",
+        "disable-scroll": false
+    },
+
+    "sway/window": {
+        "format": "{title}",
+        "max-length": 100
+    },
+
+    "tray": {
+        "spacing": 10
+    },
+
+    "network": {
+        "format-ethernet": "{ipaddr}/{cidr}",
+        "format-wifi": "{essid} {ipaddr}/{cidr}",
+        "format-disconnected": "disconnected",
+        "tooltip-format-ethernet": "{ifname}: {ipaddr}/{cidr}",
+        "tooltip-format-wifi": "{ifname} ({essid}): {ipaddr}/{cidr}  {signalStrength}%",
+        "tooltip-format-disconnected": "disconnected",
+        "interval": 5
+    },
+
+    "wireplumber": {
+        "format": "vol {volume}%",
+        "format-muted": "muted",
+        "scroll-step": 5,
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+
+    "wireplumber#microphone": {
+        "format": "mic {volume}%",
+        "format-muted": "mic muted",
+        "scroll-step": 5,
+        "node-type": "Audio/Source",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
+    },
+
+    "power-profiles-daemon": {
+        "format": "{icon}",
+        "tooltip": true,
+        "tooltip-format": "{profile}",
+        "format-icons": {
+            "performance": "perf",
+            "balanced": "bal",
+            "power-saver": "save"
+        },
+        "on-click": "bash -c 'current=$(powerprofilesctl get); case $current in performance) powerprofilesctl set balanced ;; balanced) powerprofilesctl set power-saver ;; power-saver) powerprofilesctl set performance ;; esac'"
+    },
+
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon} {capacity}%",
+        "format-charging": "⚡ {capacity}%",
+        "format-plugged": "⚡ {capacity}%",
+        "format-full": "full",
+        "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"],
+        "tooltip": true,
+        "tooltip-format": "{capacity}%"
+    },
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%Y-%m-%d %a}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "left",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#ffffff'><b>{}</b></span>",
+                "days": "<span color='#ffffff'>{}</span>",
+                "weeks": "<span color='#666666'>W{}</span>",
+                "weekdays": "<span color='#bbbbbb'><b>{}</b></span>",
+                "today": "<span color='#000000' background='#ffffff'><b>{}</b></span>"
+            }
+        },
+        "actions": {
+            "on-click-right": "mode",
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down"
+        }
+    }
+}
