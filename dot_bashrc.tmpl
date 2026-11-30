@@ -1,0 +1,41 @@
+# .bashrc
+
+# Source global definitions
+if [ -f {{ .chezmoi.pathSeparator }}etc{{ .chezmoi.pathSeparator }}bashrc ]; then
+    . {{ .chezmoi.pathSeparator }}etc{{ .chezmoi.pathSeparator }}bashrc
+fi
+
+# User specific environment
+if ! [[ "$PATH" =~ "$HOME{{ .chezmoi.pathSeparator }}.local{{ .chezmoi.pathSeparator }}bin{{ .chezmoi.pathListSeparator }}$HOME{{ .chezmoi.pathSeparator }}bin{{ .chezmoi.pathListSeparator }}" ]]; then
+    PATH="$HOME{{ .chezmoi.pathSeparator }}.local{{ .chezmoi.pathSeparator }}bin{{ .chezmoi.pathListSeparator }}$HOME{{ .chezmoi.pathSeparator }}bin{{ .chezmoi.pathListSeparator }}$PATH"
+fi
+export PATH
+
+# Default editor
+export EDITOR=vim
+export VISUAL=vim
+# Uncomment the following line if you don't like systemctl's {{ .chezmoi.config.color }}-paging feature{{ .chezmoi.pathListSeparator }}
+# export SYSTEMD_PAGER=
+
+# User specific aliases and functions
+if [ -d ~{{ .chezmoi.pathSeparator }}.bashrc.d ]; then
+    for rc in ~{{ .chezmoi.pathSeparator }}.bashrc.d{{ .chezmoi.pathSeparator }}*; do
+        if [ -f "$rc" ]; then
+            . "$rc"
+        fi
+    done
+fi
+unset rc
+alias k='toolbox run -c devops kubectl'
+alias helm='toolbox run -c devops helm'
+alias tf='toolbox run -c devops terraform'
+alias pnpm='toolbox run -c jabbascript pnpm'
+alias gh='toolbox run -c github gh'
+alias act='toolbox run -c github env DOCKER_HOST=unix{{ .chezmoi.pathListSeparator }}{{ .chezmoi.pathSeparator }}{{ .chezmoi.pathSeparator }}$XDG_RUNTIME_DIR{{ .chezmoi.pathSeparator }}podman{{ .chezmoi.pathSeparator }}podman.sock act'
+alias gitleaks='toolbox run -c github gitleaks'
+alias uv='toolbox run -c python uv'
+alias uvx='toolbox run -c python uvx'
+alias g++='toolbox run -c C g++'
+
+# LibreUSOS test build (usos CLI + libusos_ffi.so)
+export PATH="$HOME{{ .chezmoi.pathSeparator }}.local{{ .chezmoi.pathSeparator }}bin{{ .chezmoi.pathSeparator }}usus-test{{ .chezmoi.pathListSeparator }}$PATH"
