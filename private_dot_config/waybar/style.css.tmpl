@@ -1,3 +1,5 @@
+{{- /* laptop = hostname fedora-laptop (battery + power profiles); desktop = fedora */ -}}
+{{- $laptop := eq .chezmoi.hostname "fedora-laptop" -}}
 * {
     font-family: monospace;
     font-size: 12px;
@@ -59,9 +61,9 @@ window#waybar.empty #window {
 #network,
 #wireplumber,
 #wireplumber-microphone,
-#clock,
+#clock{{ if $laptop }},
 #power-profiles-daemon,
-#battery {
+#battery{{ end }} {
     padding: 0 8px;
     color: #ffffff;
     background-color: #000000;
@@ -72,6 +74,7 @@ window#waybar.empty #window {
 #wireplumber-microphone.muted {
     color: #666666;
 }
+{{- if $laptop }}
 
 #battery.warning {
     color: #bbbbbb;
@@ -84,6 +87,7 @@ window#waybar.empty #window {
 #battery.charging {
     color: #ffffff;
 }
+{{- end }}
 
 tooltip {
     background-color: #000000;

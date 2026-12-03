@@ -1,3 +1,5 @@
+{{- /* laptop = hostname fedora-laptop (battery + power profiles); desktop = fedora */ -}}
+{{- $laptop := eq .chezmoi.hostname "fedora-laptop" -}}
 {
     "layer": "top",
     "position": "top",
@@ -6,7 +8,7 @@
 
     "modules-left": ["sway/workspaces"],
     "modules-center": ["sway/window"],
-    "modules-right": ["wireplumber", "wireplumber#microphone", "network", "clock", "tray", "power-profiles-daemon", "battery"],
+    "modules-right": ["wireplumber", "wireplumber#microphone", "network", "clock", "tray"{{ if $laptop }}, "power-profiles-daemon", "battery"{{ end }}],
 
     "sway/workspaces": {
         "all-outputs": false,
@@ -47,6 +49,7 @@
         "node-type": "Audio/Source",
         "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
     },
+{{- if $laptop }}
 
     "power-profiles-daemon": {
         "format": "{icon}",
@@ -73,6 +76,7 @@
         "tooltip": true,
         "tooltip-format": "{capacity}%"
     },
+{{- end }}
 
     "clock": {
         "format": "{:%H:%M}",
