@@ -1,41 +1,60 @@
+{{- /* desktop hostname = fedora; the GPU/ML workarounds at the bottom are desktop-only */ -}}
+{{- $desktop := eq .chezmoi.hostname "fedora" -}}
 # .bashrc
 
 # Source global definitions
-if [ -f {{ .chezmoi.pathSeparator }}etc{{ .chezmoi.pathSeparator }}bashrc ]; then
-    . {{ .chezmoi.pathSeparator }}etc{{ .chezmoi.pathSeparator }}bashrc
+if [ -f /etc/bashrc ]; then
+    . /etc/bashrc
 fi
 
 # User specific environment
-if ! [[ "$PATH" =~ "$HOME{{ .chezmoi.pathSeparator }}.local{{ .chezmoi.pathSeparator }}bin{{ .chezmoi.pathListSeparator }}$HOME{{ .chezmoi.pathSeparator }}bin{{ .chezmoi.pathListSeparator }}" ]]; then
-    PATH="$HOME{{ .chezmoi.pathSeparator }}.local{{ .chezmoi.pathSeparator }}bin{{ .chezmoi.pathListSeparator }}$HOME{{ .chezmoi.pathSeparator }}bin{{ .chezmoi.pathListSeparator }}$PATH"
+if ! [[ "$PATH" =~ "$HOME/.local/bin:$HOME/bin:" ]]; then
+    PATH="$HOME/.local/bin:$HOME/bin:$PATH"
 fi
 export PATH
 
 # Default editor
-export EDITOR=vim
-export VISUAL=vim
-# Uncomment the following line if you don't like systemctl's {{ .chezmoi.config.color }}-paging feature{{ .chezmoi.pathListSeparator }}
+export EDITOR=nvim
+export VISUAL=nvim
+
+# Uncomment the following line if you don't like systemctl's auto-paging feature:
 # export SYSTEMD_PAGER=
 
 # User specific aliases and functions
-if [ -d ~{{ .chezmoi.pathSeparator }}.bashrc.d ]; then
-    for rc in ~{{ .chezmoi.pathSeparator }}.bashrc.d{{ .chezmoi.pathSeparator }}*; do
+[ -f "$HOME/.talos/completion.bash.inc" ] && source "$HOME/.talos/completion.bash.inc"
+if [ -d ~/.bashrc.d ]; then
+    for rc in ~/.bashrc.d/*; do
         if [ -f "$rc" ]; then
             . "$rc"
         fi
     done
 fi
 unset rc
-alias k='toolbox run -c devops kubectl'
-alias helm='toolbox run -c devops helm'
-alias tf='toolbox run -c devops terraform'
-alias pnpm='toolbox run -c jabbascript pnpm'
-alias gh='toolbox run -c github gh'
-alias act='toolbox run -c github env DOCKER_HOST=unix{{ .chezmoi.pathListSeparator }}{{ .chezmoi.pathSeparator }}{{ .chezmoi.pathSeparator }}$XDG_RUNTIME_DIR{{ .chezmoi.pathSeparator }}podman{{ .chezmoi.pathSeparator }}podman.sock act'
-alias gitleaks='toolbox run -c github gitleaks'
-alias uv='toolbox run -c python uv'
-alias uvx='toolbox run -c python uvx'
-alias g++='toolbox run -c C g++'
+export PATH="$HOME/.bun/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin/codex/bin:$PATH"
+export PATH="$HOME/.devcontainers/bin:$PATH"
+[ -f "$HOME/.var/app/com.vscodium.codium/data/../bin/env" ] && . "$HOME/.var/app/com.vscodium.codium/data/../bin/env"
+
+# pnpm
+export PNPM_HOME="/home/c0bra/.local/share/pnpm"
+export PATH="$PNPM_HOME/bin:$PATH"
+# pnpm end
 
 # LibreUSOS test build (usos CLI + libusos_ffi.so)
-export PATH="$HOME{{ .chezmoi.pathSeparator }}.local{{ .chezmoi.pathSeparator }}bin{{ .chezmoi.pathSeparator }}usus-test{{ .chezmoi.pathListSeparator }}$PATH"
+export PATH="$HOME/.local/bin/usus-test:$PATH"
+
+alias k='kubectl'
+alias h='helm'
+alias unfuck_net='sudo systemctl restart NetworkManager'
+# SOCKS tunnel into the home LAN via debian-server (Host home-tunnel in ~/.ssh/config); proxy env only applies to the current shell
+alias tunnel-on='{ ssh -O check home-tunnel 2>/dev/null || ssh -fN home-tunnel; } && export HTTPS_PROXY=socks5://127.0.0.1:1080'
+alias tunnel-off='ssh -O exit home-tunnel 2>/dev/null; unset HTTPS_PROXY'
+{{- if $desktop }}
+
+# GPU / ML workarounds (desktop only)
+export HSA_OVERRIDE_GFX_VERSION=10.3.0
+export PYTORCH_ALLOC_CONF=expandable_segments:False
+export HF_HUB_DISABLE_XET=1
+{{- end }}

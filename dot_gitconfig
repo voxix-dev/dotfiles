@@ -1,6 +1,7 @@
 [user]
 	signingkey = DEAD1BAC170B28D4
 	email = lukasztobiasiewicz@proton.me
+	name = voxix
 [commit]
 	gpgsign = true
 [tag]
